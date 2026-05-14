@@ -6,7 +6,7 @@ Hệ thống quản trị nguồn nhân lực tập trung.
 
 - Docker phiên bản 20.10 trở lên
 - Docker Compose phiên bản 2.0 trở lên
-- Các port 80, 3000, 3307, 9001 chưa được sử dụng
+- Các port 3000, 3307, 8000 chưa được sử dụng
 
 ## Hướng dẫn cài đặt
 
@@ -28,6 +28,9 @@ NEXTAUTH_SECRET=<paste_giá_trị_vừa_tạo>
 # Tạo JWT_SECRET bằng lệnh:
 # openssl rand -base64 32
 JWT_SECRET=<paste_giá_trị_vừa_tạo>
+
+# Public API URL khi truy cập từ trình duyệt
+NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
 ```
 
 ### Bước 2: Kéo Docker images
@@ -123,13 +126,21 @@ docker exec hrm-mini-backend php artisan migrate --force
 
 ### Lỗi "401 Unauthorized" khi đăng nhập
 
-1. Kiểm tra database đã được seed chưa:
+1. Kiểm tra log frontend. Nếu thấy lỗi `ENOTFOUND host.docker.internal`, frontend đang gọi sai hostname API trong Docker:
+
+```bash
+docker compose logs frontend --tail=50
+```
+
+Stack Docker trong repo đã được cấu hình để frontend gọi API qua hostname nội bộ `nginx`.
+
+2. Kiểm tra database đã được seed chưa:
 
 ```bash
 docker exec hrm-mini-database mysql -u laravel -proot hrm_mini -e "SELECT email FROM users LIMIT 5;"
 ```
 
-2. Nếu không có dữ liệu, chạy seed:
+3. Nếu không có dữ liệu, chạy seed:
 
 ```bash
 docker exec hrm-mini-backend php artisan db:seed --force
