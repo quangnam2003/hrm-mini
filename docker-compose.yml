@@ -30,10 +30,6 @@ services:
     container_name: hrm-mini-nginx
     restart: unless-stopped
     ports:
-      # Map to host port 8000 because the frontend client bundle is built with
-      # NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1 and the browser calls
-      # this address directly. Frontend container still reaches nginx internally
-      # via the `nginx` hostname on the Docker network.
       - "8000:80"
     volumes:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf
